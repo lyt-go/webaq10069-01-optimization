@@ -19,9 +19,22 @@ export function filterRows(rows: EntryRow[], filters: Record<string, string>): E
   if (pairs.length === 0) {
     return rows
   }
-  return rows.filter((row) =>
-    pairs.every(([field, value]) => String(row[field] ?? '').includes(value.trim())),
-  )
+  const needleCache = new Map<string, { raw: string; needle: string }>()
+  const matched: EntryRow[] = []
+  outer: for (const row of rows) {
+    for (const [field, value] of pairs) {
+      let cached = needleCache.get(field)
+      if (!cached || cached.raw !== value) {
+        cached = { raw: value, needle: value.trim() }
+        needleCache.set(field, cached)
+      }
+      const cell = row[field]
+      const text = cell === null || cell === undefined ? '' : String(cell)
+      if (!text.includes(cached.needle)) continue outer
+    }
+    matched.push(row)
+  }
+  return matched
 }
 
 export function listEntries(key: string, filters: Record<string, string> = {}): PageResult {

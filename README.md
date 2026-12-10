@@ -16,6 +16,8 @@
 │   ├── src/domain/           每个模块独立数据计算与状态逻辑
 │   ├── src/api/local-service.ts   本地数据服务：列表、筛选、动作流转、导出
 │   ├── src/data/             模块元数据 / 示例数据 / localStorage 持久化
+│   │   └── imports-seed.ts   导入图谱生产样例（3600 条导入边）
+│   │   └── survey-store.ts   查勘清单与拆分策略办理结果（localStorage）
 │   └── vite.config.ts        dev server 配置（open: false，无 /api 代理）
 ├── .gitignore
 └── docker-compose.yml
@@ -70,3 +72,5 @@ npm run build
 - 状态流转由 `local-service.ts` 统一落盘，模块级字段校验和动作规则在
   `frontend/src/domain/<模块>.ts`，共享页面不写业务判断。
 - 想回到初始数据：清掉浏览器里 `chunk-station:entries` 这一项，或调用 `resetModule(模块)`。
+- 导入图谱有独立的 3600 条生产样例（`src/data/imports-seed.ts`），旧存档里的 5 条示例会在读入时补成生产样例。工作台用虚拟窗口只渲染可视行，命中总数与 CSV 导出仍是完整结果。
+- 查勘清单与策略办理结果存在 `chunk-station:surveys`、`chunk-station:strategy-outcomes`；清掉这两项即可重置查勘流程。
